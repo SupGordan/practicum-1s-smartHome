@@ -85,7 +85,9 @@ Rest API с помощью JSON
 
 ### 2. Документация API
 
-Здесь приложите ссылки на документацию API для микросервисов, которые вы спроектировали в первой части проектной работы. Для документирования используйте Swagger/OpenAPI или AsyncAPI.
+- [User Service API](/api/user-service.yaml)
+- [Sensor Service API](/api/sensor-service.yaml)
+- [Monitoring Service API](/api/monitoring-service.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 
