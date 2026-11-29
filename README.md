@@ -64,9 +64,9 @@
 
 **Диаграмма компонентов (Components)**
 
-[Диаграма сервиса пользователей](/diagrams/new/components/user_service.puml)
-[Диаграма сервиса датчиков](/diagrams/new/components/sensor_service.puml)
-[Диаграма сервиса мониторинга](/diagrams/new/components/monitoring_service.puml)
+- [Диаграма сервиса пользователей](/diagrams/new/components/user_service.puml)
+- [Диаграма сервиса датчиков](/diagrams/new/components/sensor_service.puml)
+- [Диаграма сервиса мониторинга](/diagrams/new/components/monitoring_service.puml)
 
 **Диаграмма кода (Code)**
 
