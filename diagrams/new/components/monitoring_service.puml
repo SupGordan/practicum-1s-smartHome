@@ -1,0 +1,23 @@
+@startuml
+title WarmHouse Monitoring Service Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(WarmHouseSystem, "WarmHouse System") {
+  Container(MonitoringService, "Monitoring Service", "Go", "Управляет мониторингом")
+  Container(MonitoringDatabase, "Monitoring Database", "ClickHouse", "Stores sensors data")
+}
+
+
+Container(MonitoringService, "Monitoring Service", "Go") {
+  Component(SensorDataController, "SensorController", "Получает и отдает данные с датчиков")
+  Component(ServiceLayer, "Service Layer", "Business logic")
+  Component(RepositoryLayer, "Repository Layer", "Data access logic")
+}
+
+Rel(SensorDataController,ServiceLayer,"Calls business logic")
+Rel(ServiceLayer,RepositoryLayer,"Reads/Writes data")
+Rel(RepositoryLayer,MonitoringDatabase,"Reads/Writes sensors data")
+@enduml

@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: WarmHouse Monitoring Service API
+  description: |
+    Микросервис мониторинга системы «Тёплый дом».
+
+    Отвечает за:
+    - приём данных с датчиков от хаба «Тёплого дома»;
+    - выдачу истории и последних показаний датчиков пользователю.
+
+    Хранилище данных — ClickHouse.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8084/api/v1
+    description: Локальная разработка
+tags:
+  - name: sensor-data
+    description: Показания датчиков
+paths:
+  /sensor-data:
+    post:
+      tags: [sensor-data]
+      summary: Сохранить показание датчика
+      description: Вызывается хабом «Тёплого дома» при получении новых данных с датчика.
+      operationId: createSensorData
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorDataRequest'
+      responses:
+        '201':
+          description: Показание сохранено
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    get:
+      tags: [sensor-data]
+      summary: История показаний датчика
+      operationId: listSensorData
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sensorId
+          in: query
+          required: true
+          description: Идентификатор датчика
+          schema:
+            type: integer
+            format: int64
+        - name: from
+          in: query
+          required: false
+          description: Начало периода (включительно)
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Конец периода (не включительно)
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Список показаний, отсортированный по времени
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /sensor-data/latest:
+    get:
+      tags: [sensor-data]
+      summary: Последнее показание датчика
+      operationId: getLatestSensorData
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sensorId
+          in: query
+          required: true
+          description: Идентификатор датчика
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Последнее показание датчика
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Не авторизован
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Показания не найдены
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    SensorData:
+      type: object
+      properties:
+        sensorId:
+          type: integer
+          format: int64
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        value:
+          type: string
+          description: Значение показания (формат зависит от типа датчика)
+          example: "22.5"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-11-29T14:00:00Z"
+    SensorDataRequest:
+      type: object
+      required: [sensorId, userId, value]
+      properties:
+        sensorId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        value:
+          type: string
+          example: "22.5"
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: invalid request body
