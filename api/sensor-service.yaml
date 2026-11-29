@@ -1,0 +1,229 @@
+openapi: 3.0.3
+info:
+  title: WarmHouse Sensor Service API
+  description: |
+    Микросервис управления датчиками системы «Тёплый дом».
+
+    Отвечает за:
+    - регистрацию и удаление датчиков в системе (выполняет хаб «Тёплого дома»);
+    - просмотр датчиков пользователя;
+    - справочник типов датчиков.
+
+    Хранилище данных — PostgreSQL.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8083/api/v1
+    description: Локальная разработка
+tags:
+  - name: sensors
+    description: Управление датчиками
+  - name: sensor-types
+    description: Справочник типов датчиков
+paths:
+  /sensors:
+    get:
+      tags: [sensors]
+      summary: Список датчиков пользователя
+      operationId: listSensors
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Список датчиков
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sensor'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [sensors]
+      summary: Зарегистрировать датчик в системе
+      description: Вызывается хабом «Тёплого дома» при подключении нового датчика.
+      operationId: createSensor
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorRequest'
+      responses:
+        '201':
+          description: Датчик зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /sensors/{sensorId}:
+    get:
+      tags: [sensors]
+      summary: Получить датчик по ID
+      operationId: getSensor
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SensorId'
+      responses:
+        '200':
+          description: Датчик
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [sensors]
+      summary: Обновить данные датчика
+      operationId: updateSensor
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SensorId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorRequest'
+      responses:
+        '200':
+          description: Обновлённый датчик
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [sensors]
+      summary: Удалить датчик из системы
+      operationId: deleteSensor
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SensorId'
+      responses:
+        '204':
+          description: Датчик удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sensor-types:
+    get:
+      tags: [sensor-types]
+      summary: Список поддерживаемых типов датчиков
+      operationId: listSensorTypes
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Список типов датчиков
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SensorId:
+      name: sensorId
+      in: path
+      required: true
+      description: Идентификатор датчика
+      schema:
+        type: integer
+        format: int64
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Не авторизован
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Sensor:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        typeId:
+          type: integer
+          format: int64
+          description: Идентификатор типа датчика
+          example: 1
+        manufacturer:
+          type: string
+          example: Xiaomi
+    SensorRequest:
+      type: object
+      required: [userId, typeId]
+      properties:
+        userId:
+          type: integer
+          format: int64
+        typeId:
+          type: integer
+          format: int64
+        manufacturer:
+          type: string
+    SensorType:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+          example: 1
+        name:
+          type: string
+          example: temperature
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: invalid request body
