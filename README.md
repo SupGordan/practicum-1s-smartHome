@@ -60,15 +60,17 @@
 
 **Диаграмма контейнеров (Containers)**
 
-Добавьте диаграмму.
+[Диаграма контейнеров](/diagrams/new/containers/containers.puml)
 
 **Диаграмма компонентов (Components)**
 
-Добавьте диаграмму для каждого из выделенных микросервисов.
+[Диаграма сервиса пользователей](/diagrams/new/components/user_service.puml)
+[Диаграма сервиса датчиков](/diagrams/new/components/sensor_service.puml)
+[Диаграма сервиса мониторинга](/diagrams/new/components/monitoring_service.puml)
 
 **Диаграмма кода (Code)**
 
-Добавьте одну диаграмму или несколько.
+[Диаграма сервиса датчиков](/diagrams/new/code/user_service.puml)
 
 # Задание 3. Разработка ER-диаграммы
 

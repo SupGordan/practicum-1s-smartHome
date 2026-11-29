@@ -1,0 +1,26 @@
+@startuml
+title WarmHouse User Service Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(WarmHouseSystem, "WarmHouse System") {
+  Container(UserService, "User Service", "Go", "Управляет пользователями")
+  Container(Database, "Database", "PostgreSQL", "Stores user data and sensors")
+}
+
+Container(UserService, "User Service", "Go") {
+  Component(AuthController, "AuthController", "Авторизация и аутентификация")
+  Component(UserController, "UserController", "Управляет профилями пользователя")
+  Component(ScenariosController, "ScenariosController", "Управление сценариями")
+  Component(ServiceLayer, "Service Layer", "Business logic")
+  Component(RepositoryLayer, "Repository Layer", "Data access logic")
+}
+
+Rel(AuthController,ServiceLayer,"Calls business logic")
+Rel(UserController,ServiceLayer,"Calls business logic")
+Rel(ScenariosController,ServiceLayer,"Calls business logic")
+Rel(ServiceLayer,RepositoryLayer,"Reads/Writes data")
+Rel(RepositoryLayer,Database,"Reads/Writes user data")
+@enduml
