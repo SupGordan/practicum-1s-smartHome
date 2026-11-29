@@ -49,9 +49,9 @@
 ### 5. Визуализация контекста системы — диаграмма С4
 
 
-```markdown
+
 [Диаграма контекста](https://github.com/SupGordan/practicum-1s-smartHome/diagrams/old/context.puml)
-```
+
 
 
 # Задание 2. Проектирование микросервисной архитектуры
