@@ -50,7 +50,7 @@
 
 
 
-[Диаграма контекста](https://github.com/SupGordan/practicum-1s-smartHome/diagrams/old/context.puml)
+[Диаграма контекста](/diagrams/old/context.puml)
 
 
 
