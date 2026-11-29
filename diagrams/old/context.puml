@@ -1,0 +1,20 @@
+@startuml
+title SmartHome Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Пользователь Теплого дома")
+Person(admin, "Administrator", "Администратор системы")
+System(SmartHomeSystem, "SmartHome System", "Система управления пользователями, датчиками, мониторингом")
+
+System_Ext(sensor, "Датчики", "Датчики, установленные в домах")
+
+
+Rel(user, SmartHomeSystem, "Использует систему")
+Rel(admin,SmartHomeSystem, "Управляет системой")
+Rel(SmartHomeSystem, sensor, "Получает данные и отдает команды")
+
+
+@enduml
