@@ -1,0 +1,53 @@
+@startuml
+
+entity User {
+    *id : NUMBER
+    --
+    name : VARCHAR
+    email : VARCHAR
+    password : VARCHAR
+    location : VARCHAR
+}
+
+entity Sensor {
+    *id : NUMBER
+    --
+    user_id : NUMBER
+    type : NUMBER
+    manufacturer : VARCHAR
+}
+
+
+entity SensorsType {
+    *id : NUMBER
+    --
+    name : VARCHAR
+}
+
+entity SensorData {
+    user_id : NUMBER
+    sensor_id : NUMBER
+    value : VARCHAR
+}
+
+entity Scenario {
+    *id : NUMBER
+    --
+    user_id : NUMBER
+}
+
+entity ScenarioStep {
+    *id : NUMBER
+    --
+    scenario_id : NUMBER
+    condition : VARCHAR
+    action : VARCHAR
+}
+
+User ||--o{ Sensor
+Sensor ||--|| SensorsType
+User ||--o{ Scenario
+Scenario ||--o{ ScenarioStep
+Sensor ||--o{ SensorData
+User ||--o{ SensorData
+@enduml

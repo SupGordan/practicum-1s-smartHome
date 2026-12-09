@@ -1,0 +1,27 @@
+@startuml
+title WarmHouse Sensors Management Code Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+class Sensors {
+  +Integer user_id
+  +String name
+  +String location
+  +String<SensorType> type
+  +void add()
+  +void remove()
+}
+
+class SensorType {
+  +String name
+  +String type
+  +void add()
+  +void remove()
+  +string getSettings()
+}
+
+Sensors "1" o-- "0..*" SensorType : has
+
+@enduml
